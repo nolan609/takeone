@@ -1,0 +1,24 @@
+.venv/
+.deps/
+library/
+midi_library/
+__pycache__/
+*.py[cod]
+*.wav
+.pytest_cache/
+
+# Soundfonts téléchargés séparément (voir soundfonts/fetch_soundfonts.sh)
+*.sf2
+
+# Enregistrements et projets personnels
+*.mid
+*.midi
+*.takeone
+*.monstudio
+.preferences.json
+
+# Archives de distribution
+/dist/
+
+# Fichiers générés locaux
+mimeinfo.cache

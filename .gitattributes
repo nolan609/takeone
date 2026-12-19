@@ -1,0 +1,3 @@
+# Fichiers propres à la machine de développement, exclus de l'archive de
+# distribution (ils contiennent des chemins absolus locaux).
+takeone.desktop export-ignore

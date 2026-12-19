@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TakeOne
+GenericName=Enregistreur audio et MIDI
+Comment=Enregistrer l'audio, les notes MIDI et garder ses prises
+Exec=/var/home/nolan/.vibe/scratch/441091e5-8da2-4120-acf2-e312b399ba9e/run.sh
+Path=/var/home/nolan/.vibe/scratch/441091e5-8da2-4120-acf2-e312b399ba9e
+Icon=/var/home/nolan/.vibe/scratch/441091e5-8da2-4120-acf2-e312b399ba9e/assets/takeone-logo-rounded.png
+Terminal=false
+Categories=AudioVideo;Audio;Music;
+Keywords=DAW;audio;MIDI;enregistrement;microphone;
+StartupNotify=true
