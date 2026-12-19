@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
 
 from audio_engine import AudioEngine, AudioEngineError
 from editor_tab import EditorTab
-from feedback import open_report_problem
+from feedback import SUPPORT_EMAIL, open_report_problem
 from library import LibraryError
 from library_tab import LibraryTab
 from midi_library import MidiLibrary
@@ -254,8 +254,16 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.tabs)
 
     def _report_problem(self) -> None:
-        """Ouvre le client mail pour envoyer un signalement au support."""
-        open_report_problem()
+        """Ouvre le canal de contact et guide l'utilisateur si besoin."""
+        result = open_report_problem()
+        if result == "copied":
+            self.status_label.setText(
+                f"Aucun canal de contact disponible : adresse copiée ({SUPPORT_EMAIL})."
+            )
+        elif result == "failed":
+            self._show_error(
+                LibraryError(f"Impossible d’ouvrir le contact. Écris directement à {SUPPORT_EMAIL}.")
+            )
 
     def _build_project_menu(self) -> None:
         menu = self.menuBar().addMenu("Fichier")
