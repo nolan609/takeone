@@ -7,17 +7,21 @@ from feedback import SUPPORT_EMAIL, contact_url, open_report_problem
 
 
 class FeedbackTests(unittest.TestCase):
-    def test_contact_url_defaults_to_mailto_support(self) -> None:
-        with patch.object(feedback, "FORM_URL", ""):
+    def test_contact_url_targets_github_new_issue(self) -> None:
+        url = contact_url().toString()
+        self.assertTrue(
+            url.startswith("https://github.com/nolan609/takeone/issues/new?"), url
+        )
+        params = parse_qs(url.split("?", 1)[1])
+        self.assertIn("TakeOne", params["title"][0])
+        self.assertIn("problème", params["body"][0])
+
+    def test_contact_url_falls_back_to_mailto(self) -> None:
+        with patch.object(feedback, "GITHUB_NEW_ISSUE_URL", ""):
             url = contact_url().toString()
         self.assertTrue(url.startswith(f"mailto:{SUPPORT_EMAIL}?"), url)
         params = parse_qs(url.split("?", 1)[1])
         self.assertIn("TakeOne", params["subject"][0])
-        self.assertIn("problème", params["body"][0])
-
-    def test_contact_url_uses_web_form_when_configured(self) -> None:
-        with patch.object(feedback, "FORM_URL", "https://formspree.io/f/exemple") :
-            self.assertEqual(contact_url().toString(), "https://formspree.io/f/exemple")
 
     def test_open_report_problem_opened(self) -> None:
         with patch("feedback.QDesktopServices.openUrl", return_value=True):
