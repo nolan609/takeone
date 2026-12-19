@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 
 from audio_engine import AudioEngine, AudioEngineError
 from editor_tab import EditorTab
+from feedback import open_report_problem
 from library import LibraryError
 from library_tab import LibraryTab
 from midi_library import MidiLibrary
@@ -83,7 +84,13 @@ class MainWindow(QMainWindow):
         title.setObjectName("appTitle")
         subtitle = QLabel("Enregistre l’audio ou les notes de ton instrument électronique.")
         subtitle.setObjectName("subtitleLabel")
-        layout.addWidget(title)
+        title_row = QHBoxLayout()
+        title_row.addWidget(title)
+        title_row.addStretch(1)
+        self.report_button = QPushButton("Signaler un problème")
+        self.report_button.clicked.connect(self._report_problem)
+        title_row.addWidget(self.report_button)
+        layout.addLayout(title_row)
         layout.addWidget(subtitle)
 
         input_group = QGroupBox("Entrée audio")
@@ -245,6 +252,10 @@ class MainWindow(QMainWindow):
             brightness_layout.addWidget(button)
         self.tabs.setCornerWidget(brightness_corner)
         self.setCentralWidget(self.tabs)
+
+    def _report_problem(self) -> None:
+        """Ouvre le client mail pour envoyer un signalement au support."""
+        open_report_problem()
 
     def _build_project_menu(self) -> None:
         menu = self.menuBar().addMenu("Fichier")

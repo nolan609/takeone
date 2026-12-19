@@ -18,6 +18,9 @@ TakeOne est un enregistreur desktop pour Linux, pensé pour être simple à comp
 - onglet **Mes MIDIs** pour garder, rechercher, réécouter, supprimer les enregistrements MIDI et les **organiser en dossiers** ;
 - onglet **Éditeur audio** avec sélection, coupe, fondus, volume, inversion, normalisation, égaliseur, compression, réverbération et noise gate ;
 - onglet **Pistes** pour superposer des prises avec décalage, volume, mute, solo et export du mix ;
+- bouton **Signaler un problème** en haut de la fenêtre : ouvre le client mail
+  de la personne avec un email pré-adressé au support, sans serveur ni
+  configuration de la part de TakeOne ;
 - métronome réglable ;
 - sauvegarde et rechargement des projets `.takeone` ;
 - curseur **Luminosité** avec transition progressive entre thème clair et mode nuit.
