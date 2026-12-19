@@ -10,7 +10,11 @@ import mido
 from midi_engine import MidiEngine
 from midi_utils import MidiNote, notes_to_midi
 from preferences import Preferences
-from soundfonts import available_soundfonts, fluidsynth_executable
+from soundfonts import (
+    SOUNDFONT_OPTIONS,
+    available_soundfonts,
+    get_soundfont,
+)
 
 
 class FakeProcess:
@@ -51,15 +55,33 @@ class FakeRecordProcess(FakeProcess):
 class SoundfontTests(unittest.TestCase):
     def setUp(self) -> None:
         FakeProcess.instances.clear()
+        # Les tests ne doivent pas dépendre des soundfonts ni de FluidSynth
+        # réellement installés sur la machine : on simule leur résolution.
+        patchers = [
+            patch("midi_engine.resolve_soundfont", side_effect=self._fake_resolve_soundfont),
+            patch("midi_engine.fluidsynth_executable", return_value="/fake/fluidsynth"),
+            patch("midi_engine.fluidsynth_environment", return_value={"LD_LIBRARY_PATH": "/fake/lib"}),
+        ]
+        for patcher in patchers:
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
-    def test_seven_sounds_are_available(self) -> None:
-        options = available_soundfonts()
-        self.assertEqual(len(options), 7)
-        self.assertIn("salamander-c5", {option.key for option in options})
-        for option in options:
-            self.assertTrue(option.path.is_file(), option.path)
+    @staticmethod
+    def _fake_resolve_soundfont(key: str) -> Path | None:
+        option = get_soundfont(key)
+        if option is None:
+            return None
+        return Path("/fake soundfonts") / option.filename
+
+    def test_soundfont_catalog_contains_seven_sounds(self) -> None:
+        self.assertEqual(len(SOUNDFONT_OPTIONS), 7)
+        self.assertIn("salamander-c5", {option.key for option in SOUNDFONT_OPTIONS})
+        for option in SOUNDFONT_OPTIONS:
             self.assertEqual(option.path.suffix, ".sf2")
-        self.assertIsNotNone(fluidsynth_executable())
+
+    def test_available_soundfonts_are_existing_files(self) -> None:
+        for option in available_soundfonts():
+            self.assertTrue(option.path.is_file(), option.path)
 
     def test_playback_uses_fluidsynth_with_selected_sound(self) -> None:
         engine = MidiEngine()
