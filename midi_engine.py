@@ -43,6 +43,29 @@ def preferred_input_device(devices: list[MidiDevice]) -> MidiDevice | None:
     return next((device for device in devices if not is_virtual_midi_through(device)), devices[0])
 
 
+def resolve_input_port(devices: list[MidiDevice], selected: str | None) -> MidiDevice:
+    """Port à utiliser pour enregistrer à partir de la sélection de l'utilisateur.
+
+    Le port virtuel Midi Through ne reçoit rien tant qu'aucun clavier n'y est
+    routé : on lui préfère un vrai clavier lorsqu'il est disponible, et on
+    explique le problème lorsqu'il est le seul port proposé.
+    """
+    if not devices:
+        raise MidiEngineError(
+            "Aucun clavier MIDI détecté. Connecte ton clavier en USB puis clique sur Actualiser."
+        )
+    selected_device = next((device for device in devices if device.address == selected), None)
+    if selected_device is not None and not is_virtual_midi_through(selected_device):
+        return selected_device
+    preferred = preferred_input_device(devices)
+    if preferred is not None and not is_virtual_midi_through(preferred):
+        return preferred
+    raise MidiEngineError(
+        "« Midi Through » est un port virtuel : aucun clavier n'y est connecté. "
+        "Sélectionne ton clavier dans « Clavier / entrée », puis clique sur Actualiser."
+    )
+
+
 def parse_midi_devices(output: str) -> list[MidiDevice]:
     """Lit la liste produite par arecordmidi/aplaymidi."""
     devices: list[MidiDevice] = []

@@ -1,6 +1,6 @@
 [project]
 name = "takeone"
-version = "1.0.0"
+version = "1.1.0"
 description = "Enregistreur audio et MIDI pour Linux : prises audio, notes MIDI, soundfonts, édition et mixage simple."
 readme = "README.md"
 requires-python = ">=3.11"

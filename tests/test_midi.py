@@ -6,7 +6,15 @@ from unittest.mock import patch
 
 import mido
 
-from midi_engine import MidiDevice, MidiEngine, note_name, parse_midi_devices, preferred_input_device
+from midi_engine import (
+    MidiDevice,
+    MidiEngine,
+    MidiEngineError,
+    note_name,
+    parse_midi_devices,
+    preferred_input_device,
+    resolve_input_port,
+)
 
 
 DEVICE_LIST = """ Port    Client name                      Port name
@@ -61,6 +69,23 @@ class MidiTests(unittest.TestCase):
         self.assertEqual(preferred_input_device([through, piano]), piano)
         self.assertEqual(preferred_input_device([through]), through)
         self.assertIsNone(preferred_input_device([]))
+
+    def test_resolve_input_port_prefers_real_keyboard(self) -> None:
+        through = MidiDevice("14:0", "Midi Through — Midi Through Port-0")
+        piano = MidiDevice("20:0", "Digital Piano — Digital Piano MIDI 1")
+        # Port virtuel sélectionné alors qu'un vrai clavier est disponible.
+        self.assertEqual(resolve_input_port([through, piano], "14:0"), piano)
+        # Sélection réelle conservée.
+        self.assertEqual(resolve_input_port([through, piano], "20:0"), piano)
+        # Aucune sélection : le vrai clavier est choisi.
+        self.assertEqual(resolve_input_port([through, piano], None), piano)
+
+    def test_resolve_input_port_rejects_virtual_only(self) -> None:
+        through = MidiDevice("14:0", "Midi Through — Midi Through Port-0")
+        with self.assertRaises(MidiEngineError):
+            resolve_input_port([through], "14:0")
+        with self.assertRaises(MidiEngineError):
+            resolve_input_port([], None)
 
     def test_note_names(self) -> None:
         self.assertEqual(note_name(60), "C4")

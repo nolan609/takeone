@@ -20,6 +20,7 @@ from midi_engine import (
     MidiEngineError,
     is_virtual_midi_through,
     preferred_input_device,
+    resolve_input_port,
 )
 from midi_library import MidiLibrary, MidiLibraryError
 from preferences import Preferences
@@ -164,7 +165,7 @@ class MidiTab(QWidget):
         if not devices:
             combo.addItem(empty_text, None)
 
-    def _refresh_devices(self) -> None:
+    def _refresh_devices(self) -> list:
         selected_input = self.input_combo.currentData()
         selected_output = self.output_combo.currentData()
         try:
@@ -175,10 +176,20 @@ class MidiTab(QWidget):
             self._fill_devices(self.output_combo, [], "MIDI indisponible")
             self.status_label.setText(str(exc))
             self._refresh_controls()
-            return
+            return []
 
         self._fill_devices(self.input_combo, inputs, "Aucun clavier MIDI détecté")
         self._fill_devices(self.output_combo, outputs, "Aucune sortie MIDI détectée")
+        # Signale le port virtuel Midi Through dans la liste des entrées.
+        for index in range(self.input_combo.count()):
+            device = next(
+                (d for d in inputs if d.address == self.input_combo.itemData(index)),
+                None,
+            )
+            if device is not None and is_virtual_midi_through(device):
+                self.input_combo.setItemText(
+                    index, f"{self.input_combo.itemText(index)} (virtuel)"
+                )
         for combo, selected in (
             (self.input_combo, selected_input),
             (self.output_combo, selected_output),
@@ -207,6 +218,7 @@ class MidiTab(QWidget):
                 "Aucun clavier MIDI détecté. Connecte le câble USB/MIDI puis actualise."
             )
         self._refresh_controls()
+        return inputs
 
     def set_soundfont(self, key: str | None) -> None:
         index = self.soundfont_combo.findData(key)
@@ -240,10 +252,12 @@ class MidiTab(QWidget):
                     f"Enregistrement MIDI terminé ({format_time(self.engine.duration)})."
                 )
             else:
-                port = self.input_combo.currentData()
-                if not port:
-                    raise MidiEngineError("Sélectionne d’abord un clavier MIDI.")
-                self.engine.start_recording(port, self._selected_soundfont())
+                # Ré-détecte les périphériques au départ : un clavier branché après
+                # l’ouverture de l’onglet est préféré au port virtuel Midi Through,
+                # qui ne reçoit rien tant qu’aucun clavier n’y est routé.
+                inputs = self._refresh_devices()
+                device = resolve_input_port(inputs, self.input_combo.currentData())
+                self.engine.start_recording(device.address, self._selected_soundfont())
                 self.note_label.setText("Enregistrement… joue du clavier.")
                 self.status_label.setText("Enregistrement MIDI en cours…")
         except MidiEngineError as exc:
